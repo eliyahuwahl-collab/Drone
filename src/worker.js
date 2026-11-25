@@ -35,7 +35,7 @@ const decodeXml = value => String(value||"").replace(/<!\[CDATA\[([\s\S]*?)\]\]>
   .replace(/&#x([\da-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/\s+/g," ").trim();
 function tagValue(block,names) {
   for (const name of names) {
-    const re = new RegExp(`<(?:[\\w.-]+:)?${name}\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?${name}\\s*>`,"i");
+    const re = new RegExp(`<(?:[\\w.-]+:)?${name}\\b[^>]*>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?${name}\\s*>`,"i");
     const match=block.match(re); if(match) return decodeXml(match[1]);
   }
   return "";
@@ -48,7 +48,7 @@ function parseFeed(xml,feedUrl) {
     try { link=new URL(link,feedUrl).href; } catch { link=""; }
     const rawDate=tagValue(block,["pubDate","published","updated","date","dc:date"]);
     const d=rawDate?new Date(rawDate):null;
-    return {title:title.slice(0,500),url:link,published_at:d&&!Number.isNaN(d.getTime())?d.toISOString():null,summary:tagValue(block,["description","summary","content"]).slice(0,2000)};
+    return {title:title.slice(0,500),url:link,published_at:d&&!Number.isNaN(d.getTime())?d.toISOString():null,summary:tagValue(block,["description","summary","content:encoded","content"]).slice(0,2000)};
   }).filter(x=>x.title&&x.url&&/^https?:\/\//i.test(x.url));
 }
 function withinWeek(value) {
@@ -163,7 +163,17 @@ async function ingestSources(env) {
           if(!isDroneRelevant(item)){report.articles_skipped_irrelevant=(report.articles_skipped_irrelevant||0)+1;continue}
           if(!item.published_at){report.articles_skipped_undated++;continue}
           if(!withinWeek(item.published_at)){report.articles_skipped_old++;continue}
-          if(await exists(base,key,"articles","url",item.url)) continue;
+          if(await exists(base,key,"articles","url",item.url)) {
+            if(item.summary) {
+              const q=new URL("/rest/v1/articles",base);q.searchParams.set("url","eq."+item.url);q.searchParams.set("select","id,summary");
+              const prior=await fetch(q,{headers:{apikey:key,authorization:"Bearer "+key,accept:"application/json"}});
+              if(prior.ok) {
+                const rows=await prior.json();
+                if(rows[0] && !rows[0].summary) await sb(base,key,"articles?url=eq."+encodeURIComponent(item.url),{method:"PATCH",body:JSON.stringify({summary:item.summary})});
+              }
+            }
+            continue;
+          }
           const article={...item,country:publisherCountry(source),category:categoryFor(item)};
           const ins=await sb(base,key,"articles",{method:"POST",body:JSON.stringify({title:article.title,url:article.url,verification_status:"unverified",category:article.category,published_at:article.published_at,collected_at:new Date().toISOString(),summary:article.summary||null,country:article.country})});
           if(!ins.ok) throw new Error("Article insert HTTP "+ins.status);
