@@ -274,6 +274,20 @@
             ['ביצועים מבצעיים, לקחים ומקרי בוחן','התחום מנתח שימושים ודיווחים פומביים על רחפנים בסביבה מבצעית ובאירועים משמעותיים, תוך הפרדה בין עובדות שדווחו, טענות צדדים, אימות עצמאי והסקת מסקנות.','מה מנתחים: סוג הפלטפורמה והמשימה כפי שפורסמו, סביבת הפעולה ברמה כללית, תפקיד המערכת, שילוב עם מערכות אחרות, שרידות, זמינות, היקף שימוש והשפעה תעשייתית.','לקחים מערכתיים: עלות מול אפקט, קצב ייצור ואספקה, זמינות חלפים, הכשרת מפעילים, תחזוקה, התאמה לתנאי סביבה, תלות בקישוריות ויכולת לשדרג מערכות.','איכות ראיות: מקור ראשוני מול משני, תאריך פרסום מול תאריך האירוע, אימות תמונות וסרטונים, הצלבת מקורות, מגבלות מידע והצהרות שאינן מאומתות.','גבולות ותוצר: הסקירה מתמקדת ברמה אסטרטגית, תעשייתית וטכנולוגית; לא יופיעו הוראות הפעלה, בחירת מטרות, מיקומים רגישים או הנחיות טקטיות. התוצר כולל ציר זמן, מה ידוע/לא ידוע, רמת ביטחון ושאלות פתוחות.','OSINT · Case Studies · Lessons Learned · Evidence']
         ];
         const playbooks = [["פלטפורמות אוויריות","בדיקת פלטפורמה","בקשו מפרט לכל תצורה בנפרד; השוו MTOW, מטען, זמן שהייה וטווח באותו פרופיל משימה; דרשו דוח ניסוי עם רוח, טמפרטורה, גובה ורזרבת נחיתה.","פער בין נתון שיווקי למדידה; נתון זמן טיסה ללא מטען; אין נתוני רוח או תנאי סביבה; אין פירוט תצורת סוללה ומדחף."],["חיישנים ומטענים","בדיקת מטען","בקשו דוגמת קובץ מקור ולא רק תמונת הדגמה; בדקו רזולוציה בפועל במרחק עבודה, שדה ראייה, NETD בתרמי, כיול, דיוק גאוגרפי וקצב נתונים; חשבו את השפעת המטען על זמן הטיסה.","מציגים מגה־פיקסלים ללא גודל חיישן או אופטיקה; אין דוח כיול; אין נתוני דיוק; המטען מודגם על פלטפורמה אחרת."],["הנעה ואנרגיה","בדיקת אנרגיה","בקשו עקומת זרם/מתח תחת עומס, קיבולת שימושית ולא נומינלית, משקל מארז, זמני טעינה ומחזורי חיים; בדקו זמן טיסה עם מטען ורזרבה מוגדרת.","מפרסמים Wh/kg של תא בודד כאילו זה נתון המערכת; אין נתוני הזדקנות; אין BMS או עקיבות אצווה; אין פרוטוקול בטיחות."],["ניווט ותקשורת","בדיקת קישור וניווט","בקשו דוח טווח לפי סביבת בדיקה, השהיה, אובדן מנות, זמינות, הצפנה ויתירות; בדקו תרחישי אובדן קישור והתאוששות בסביבה מבוקרת ומתועדת.","טווח ללא תנאי בדיקה; שימוש במונח anti-jamming ללא אימות עצמאי; אין תיעוד התנהגות באובדן C2; אין ניהול מפתחות ועדכונים."],["אוטונומיה ובינה מלאכותית","בדיקת אוטונומיה ו-AI","דרשו להגדיר מה אוטומטי ומה אוטונומי; בדקו שיעור הצלחה, שיעור החמצות והתרעות שווא, מספר התערבויות מפעיל, תנאי תאורה/מזג אוויר ויכולת שחזור החלטות.","סרטון הדגמה יחיד במקום נתוני ניסוי; אין גודל מדגם; אין פירוט תנאי קצה; טענת AI בלי מדדי שגיאה או פיקוח אנושי."],["C-UAS","בדיקת מערכת C-UAS","בחנו בנפרד גילוי, סיווג, מעקב והתרעה; בקשו מטריצת ביצועים לפי סוגי מטרות ותנאי סביבה, שיעור התרעות שווא, זמן התרעה, זמינות ואופן שילוב חיישנים.","מוצג טווח גילוי יחיד בלי הסתברות גילוי; אין נתוני false alarm; נתוני יצרן בלבד; לא ברור אם המערכת מזהה, מסווגת או רק מתריעה."],["תוכנה וסייבר","בדיקת תוכנה ואבטחה","בקשו ארכיטקטורת מערכת, רשימת ממשקים ופורמטי יצוא, מדיניות עדכונים, ניהול הרשאות, הצפנה, SBOM, נוהל דיווח חולשות ומדיניות שמירת נתונים.","אין אפשרות לייצא נתונים; עדכוני קושחה לא חתומים; חשבונות משותפים; לא ברור היכן נשמר מידע או מי יכול לגשת אליו."],["חומרים וייצור","בדיקת יכולת ייצור","בקשו נתוני קצב ייצור בפועל, שיעור פסילות, עקיבות רכיבים, זמני אספקה, רשימת חלפים, MTBF/MTTR ותהליך בקרת תצורה; בדקו האם אב הטיפוס זהה למוצר סדרתי.","הכרזה על capacity ללא תפוקה; תלות בספק יחיד; אין חלפים; אין נתוני אמינות או תהליך שינוי הנדסי."],["רגולציה ובטיחות","בדיקת כשירות והיתרים","מפו את מדינת ההפעלה, סוג המשימה, משקל, VLOS/BVLOS, מרחב אווירי, רישוי מפעיל, הכשרת צוות, ביטוח, Remote ID והיתרי תדרים; בקשו מסמכים בתוקף ולא הצהרה כללית.","אישור במדינה אחת מוצג כאישור עולמי; ניסוי מוצג כהיתר מסחרי; אין תאריך תפוגה או תחום תחולה למסמך."],["שוק ועסקאות","בדיקת חברה ועסקה","הפרידו בין הזמנה, חוזה חתום, זכייה במכרז, מזכר הבנות וניסוי; בדקו לקוח, סכום, מטבע, תקופה, אבני דרך, הכרה בהכנסה, יכולת אספקה ומקור ראשוני.","הודעת כוונות מוצגת כהכנסה; סכום לא מאומת; אין שם לקוח; חוזה מותנה מוצג כהזמנה מחייבת."],["יישומים אזרחיים","בדיקת כדאיות שימוש","הגדירו תהליך קיים להשוואה; מדדו עלות למשימה, זמן ביצוע, איכות נתונים, שיעור השלמה, כוח אדם, אישורים, ביטוח וזמן החזר השקעה; בדקו אינטגרציה ל-GIS/ERP של הלקוח.","הדגמה חד־פעמית מוצגת כחיסכון מוכח; אין baseline; לא חושבו עלויות מפעיל, תחזוקה, רישוי ועיבוד נתונים."],["ביצועים ומקרי בוחן","בדיקת ראיות ולקחים","בנו ציר זמן; הפרידו בין תאריך האירוע לפרסום; סווגו כל טענה כמאומתת, מיוחסת לצד או לא מאומתת; הצליבו מקור ראשוני, תמונות, מסמכי רכש ונתוני ייצור.","סרטון ללא מקור ותאריך; מספרים ללא שיטת ספירה; ערבוב בין טענה רשמית לאימות עצמאי; מסקנה גורפת מאירוע בודד."]];
+        const fieldkits = [
+            ["מסמכי תצורה, שרטוטי שלדה, תרשים חשמלי, מפרט מנוע ומדחף, דוח משקל ומרכז כובד, תוצאות ניסויי טיסה ותנאי הסביבה שבהם נמדדו.", "השוו כל פלטפורמה באותו פרופיל משימה: אותו מטען, רזרבת אנרגיה, רוח, טמפרטורה וגובה. הציגו בנפרד נתוני יצרן, בדיקת מעבדה וניסוי שטח.", "דף השוואת פלטפורמות הכולל MTOW, מטען, שהייה, טווח, מהירות, תנאי ניסוי, זמינות, תחזוקה ועלות לשעת פעילות."],
+            ["Datasheet מלא לחיישן ולעדשה, דוגמאות קבצי מקור, דוח כיול, נתוני NETD/IFOV, שדה ראייה, קצב פריימים, ממשק חשמלי, צריכת הספק ורוחב פס.", "בדקו איכות תמונה במרחק ובתנאי התאורה האמיתיים. הפרידו בין רזולוציית החיישן, רזולוציית התמונה ויכולת לזהות פרט במרחק.", "מטריצת התאמה בין משימה לחיישן: איכות נדרשת, טווח עבודה, משקל, הספק, נתונים, כיול, עלות ותאימות לפלטפורמה."],
+            ["מפרט תא ומארז, עקומות פריקה, קיבולת שימושית, משקל, BMS, זמן טעינה, מחזורי חיים, טמפרטורת עבודה, מסמכי בטיחות ותנאי אחריות.", "מדדו Wh שימושיים למערכת שלמה ולא רק לתא. חשבו אנרגיה למשימה כולל המראה, שיוט, ריחוף, מטען ורזרבת נחיתה; השוו סוללה חדשה ומזדקנת.", "מודל אנרגיה למשימה וטבלת עלות מחזור חיים: זמן טעינה, מחזורים, החלפות, זמינות, בטיחות ועלות לשעת טיסה."],
+            ["תרשים ארכיטקטורת תקשורת, מפרט תדרים והספקים, הצפנה ואימות, מדידות latency ואובדן מנות, כיסוי, יתירות ונהלי אובדן קישור.", "בקשו תוצאות ניסוי בסביבה פתוחה ובסביבה מורכבת. בדקו בנפרד טלמטריה, פיקוד, וידאו וקישור מטען; ודאו שמוגדרים מצבי כשל בטוחים.", "מפת קישורים ומצבי כשל: מה עובר בכל ערוץ, מה קורה באובדן, מי מקבל התרעה, כיצד מתאוששים ואילו נתונים נשמרים."],
+            ["תיאור ארכיטקטורת התוכנה, גרסת מודל, מערך בדיקה, מספר תרחישים, מדדי הצלחה/החמצה/התרעת שווא, זמני תגובה, התערבות מפעיל ותיעוד החלטות.", "דרשו ניסוי חוזר עם מדגם מייצג ותנאי קצה. הפרידו בין אוטומציה, אוטונומיה בפיקוח ואוטונומיה ללא התערבות; בדקו ביצועים גם מחוץ לתנאי ההדגמה.", "דוח בשלות AI: תרחיש, סביבת ניסוי, גודל מדגם, שיעורי שגיאה, מגבלות, דרישות פיקוח אנושי ו-TRL מנומק."],
+            ["ארכיטקטורת מערכת, מפת כיסוי חיישנים, נתוני הסתברות גילוי, שיעור התרעות שווא, זמני התרעה, תנאי סביבה, סוגי מטרות ותיעוד ניסויי קבלה.", "נתחו בנפרד גילוי, סיווג, עקיבה והתרעה. השוו נתונים לפי סוג מטרה, מרחק ותנאי סביבה; אל תסיקו יכולת כוללת מטווח מרבי בודד.", "מטריצת ביצועים למערכת C-UAS: הסתברות גילוי, התרעות שווא, רציפות עקיבה, זמינות, זמני התרעה, ממשקים ומגבלות הפעלה חוקיות."],
+            ["תרשים מערכת ותלויות, API, פורמטי יצוא, מדיניות עדכונים, SBOM, ניהול הרשאות, הצפנה, גיבוי, שמירת מידע, טיפול בחולשות ותגובה לאירוע.", "בצעו בדיקת קבלה של התקנה, עדכון, שחזור, יצוא נתונים והחלפת ספק. ודאו שניתן להפעיל את המערכת בלי תלות לא מתועדת בשירות ענן חיצוני.", "מסמך אינטגרציה וסייבר: ממשקים, בעלות על נתונים, הרשאות, עדכונים, גיבוי, שחזור, אבטחה ותוכנית יציאה מספק."],
+            ["תהליך ייצור, רשימת ספקים ורכיבים קריטיים, עקיבות אצווה, קצב תפוקה בפועל, שיעור פסילות, בדיקות קבלה, מלאי חלפים וזמני אספקה.", "בקרו בין אב-טיפוס למוצר סדרתי: האם החומרים, הספקים והתהליך זהים? בקשו נתוני תפוקה היסטוריים ותוכנית חלפים ולא רק קיבולת מתוכננת.", "מפת סיכוני אספקה ותחזוקה: רכיב קריטי, ספק יחיד, זמן אספקה, חלופה, MTBF, MTTR, עלות ותהליך בקרת שינוי."],
+            ["אישורי מוצר ומפעיל, רישיונות מטיסים, הערכת סיכונים, ביטוח, אישורי תדר, מסמכי Remote ID, אישורי BVLOS ותוקף/תחום תחולה של כל מסמך.", "מפו מדינה, סוג משימה, משקל, אזור, VLOS/BVLOS וגובה. אמתו כל אישור מול הרשות המוסמכת ובדקו תאריך תפוגה ותנאים מגבילים.", "טבלת ציות לפי מדינה ומשימה: דרישה, מסמך נדרש, בעל אחריות, סטטוס, תוקף, תנאי הפעלה ופערים לסגירה."],
+            ["הודעת חברה או רשות, מסמך מכרז/זכייה, חוזה אם פורסם, סכום ומטבע, תקופת אספקה, אבני דרך, לקוח, דיווח כספי ונתוני ייצור.", "סווגו את האירוע לפני שמחשבים ערך: חוזה חתום, הזמנה, זכייה, הסכם מסגרת, מזכר הבנות או ניסוי. חפשו אישור של הצד השני ודיווח רגולטורי.", "כרטיס עסקה: צדדים, תאריך, סוג מחייבות, סכום, תקופה, מטבע, מקור ראשוני, רמת אימות ומשמעות אפשרית לצבר ההזמנות."],
+            ["תיאור תהליך הלקוח לפני ואחרי, עלות חלופית, תפוקה, איכות נתונים, כוח אדם, זמני ביצוע, היתרים, ביטוח, אינטגרציה ותחזוקה.", "בנו baseline לפני הפיילוט. מדדו עלות למשימה שהושלמה, לא רק זמן טיסה; כללו הכנה, צוות, עיבוד, רישוי, תיקונים והשבתות.", "ניתוח כדאיות: עלות כוללת, חיסכון מוכח, שיעור הצלחה, זמן החזר השקעה, סיכוני בטיחות ותנאים להרחבה מפיילוט לשגרה."],
+            ["ציר זמן עם תאריך אירוע ותאריך פרסום, הודעות רשמיות, תיעוד חזותי עם מקור, נתוני אבדות/נזק מיוחסים, מסמכי רכש וניתוחי צד שלישי.", "בנו טבלת טענה-ראיה: מה נטען, מי המקור, האם יש אימות עצמאי, מה חסר ומהי רמת הביטחון. אל תסיקו מגמה מאירוע בודד.", "דוח מקרה בוחן: הקשר, ציר זמן, מערכות שדווחו, ראיות, טענות לא מאומתות, לקחים תעשייתיים ומגבלות המידע."]
+        ];
         const grid = $('knowledge-grid');
         if (!grid) return;
         grid.innerHTML = topics.map((t,i) => {
@@ -293,6 +307,7 @@
                 '<div class="px-5 md:px-6 pb-6 border-t border-slate-800">' + detail +
                 '<section class="mt-5 bg-slate-950/70 border border-cyan-500/20 rounded-lg p-4"><h4 class="text-sm font-bold text-cyan-300 mb-2">🧰 ' + esc(practical[1]) + '</h4><p class="text-sm text-slate-200 leading-7">' + esc(practical[2]) + '</p></section>' +
                 '<section class="mt-4 bg-rose-500/5 border border-rose-500/20 rounded-lg p-4"><h4 class="text-sm font-bold text-rose-300 mb-2">דגלים אדומים</h4><p class="text-sm text-slate-300 leading-7">' + esc(practical[3]) + '</p></section>' +
+                '<details class="mt-4 border border-slate-700 rounded-lg"><summary class="cursor-pointer p-4 text-sm font-bold text-cyan-200">ערכת עבודה מורחבת: מסמכים, בדיקות ותוצר נדרש</summary><div class="p-4 pt-0 space-y-4"><section><h4 class="text-xs font-bold text-white mb-1">מסמכים ונתונים שיש לבקש</h4><p class="text-sm text-slate-300 leading-7">' + esc(fieldkits[i][0]) + '</p></section><section><h4 class="text-xs font-bold text-white mb-1">איך לבצע השוואה או בדיקה</h4><p class="text-sm text-slate-300 leading-7">' + esc(fieldkits[i][1]) + '</p></section><section class="bg-slate-950 rounded-lg p-3"><h4 class="text-xs font-bold text-cyan-300 mb-1">התוצר שכדאי להכין</h4><p class="text-sm text-slate-200 leading-7">' + esc(fieldkits[i][2]) + '</p></section></div></details>' +
                 '</div></details></article>';
         }).join('');
     }
@@ -366,6 +381,42 @@
         return { host: host || 'מקור לא ידוע', isIsraeli };
     }
 
+    async function analyzeArticle(index, button) {
+        const item = articleItems[index];
+        const panel = $('article-analysis-' + index);
+        if (!item || !panel) return;
+        button.disabled = true;
+        button.textContent = 'מנתח את הכתבה...';
+        panel.innerHTML = '<div class="text-sm text-slate-400">מנסה לקרוא את המקור, לחלץ מידע ולנתח אותו. הדבר עשוי להימשך מספר שניות.</div>';
+        try {
+            const response = await fetch('/api/article-analysis', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({ url: item.url })
+            });
+            const payload = await response.json();
+            if (!response.ok) throw new Error(payload.error || 'ניתוח הכתבה נכשל');
+            const a = payload.analysis || {};
+            const list = (values) => Array.isArray(values) && values.length
+                ? '<ul class="list-disc pr-5 space-y-1">' + values.map(x => '<li>' + esc(typeof x === 'string' ? x : JSON.stringify(x)) + '</li>').join('') + '</ul>'
+                : '<p class="text-slate-500">לא פורסמו פרטים מספקים במקור שנקרא.</p>';
+            panel.innerHTML = '<div class="space-y-4">' +
+                '<div class="flex flex-wrap items-center gap-2 text-xs"><span class="rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 px-2 py-1">ניתוח AI הושלם</span><span class="text-slate-500">רמת מידע: ' + esc(a.reliability || 'לא סווג') + '</span><span class="text-slate-500">אחזור מקור: ' + esc(payload.source_fetch_status || 'לא ידוע') + '</span></div>' +
+                '<section><h4 class="font-bold text-cyan-300 mb-1">תקציר מנהלים</h4><p class="text-sm text-slate-200 leading-7">' + esc(a.summary || 'לא נוצר תקציר.') + '</p></section>' +
+                '<section><h4 class="font-bold text-white mb-1">עובדות שדווחו</h4><div class="text-sm text-slate-300 leading-7">' + list(a.facts) + '</div></section>' +
+                '<section><h4 class="font-bold text-white mb-1">חברות, גופים ומערכות</h4><div class="text-sm text-slate-300 leading-7">' + list(a.companies_and_systems) + '</div></section>' +
+                '<section><h4 class="font-bold text-white mb-1">נתונים ומפרטים טכניים</h4><div class="text-sm text-slate-300 leading-7">' + list(a.technical_details) + '</div></section>' +
+                '<section><h4 class="font-bold text-cyan-300 mb-1">משמעות לתעשייה — הערכה</h4><p class="text-sm text-slate-200 leading-7">' + esc(a.industry_significance || 'לא ניתן לגבש הערכה על בסיס המידע הזמין.') + '</p></section>' +
+                '<section class="rounded-lg bg-amber-500/5 border border-amber-500/20 p-3"><h4 class="font-bold text-amber-300 mb-1">מה עדיין צריך לאמת</h4><div class="text-sm text-slate-300 leading-7">' + list(a.verification_gaps) + '</div></section>' +
+                '<p class="text-[11px] text-slate-500">הניתוח מבוסס על הטקסט שהצליח להיחלץ מהמקור ועל התקציר שנאסף. הוא אינו מחליף בדיקת מקור; פרטים שלא הופיעו בטקסט אינם מושלמים.</p></div>';
+        } catch (err) {
+            panel.innerHTML = '<div class="text-sm text-rose-300">' + esc(err.message || 'לא ניתן לנתח את הכתבה') + '</div>';
+        } finally {
+            button.disabled = false;
+            button.textContent = 'הפק ניתוח מפורט';
+        }
+    }
+
     function renderArticleList() {
         const grid = $('articles-grid');
         const term = ($('article-search')?.value || '').toLocaleLowerCase('he').trim();
@@ -377,32 +428,29 @@
                 <button type="button" data-topic="${esc(topic)}" class="px-3 py-1.5 rounded-full text-xs border transition-all ${activeArticleTopic === topic ? 'bg-cyan-500 border-cyan-400 text-slate-950 font-bold' : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-cyan-500'}">${esc(topic)} <span class="opacity-70">(${topic === 'הכול' ? articleItems.length : articleItems.filter(x => articleTopic(x) === topic).length})</span></button>
             `).join('');
         }
-        const filtered = articleItems.filter(item => {
+        const filtered = articleItems.map((item, index) => ({ item, index })).filter(({item}) => {
             const matchesTopic = activeArticleTopic === 'הכול' || articleTopic(item) === activeArticleTopic;
             const matchesText = !term || [item.title, item.summary, item.category, item.url].filter(Boolean).join(' ').toLocaleLowerCase('he').includes(term);
             return matchesTopic && matchesText;
         });
         if (!filtered.length) return empty(grid, 'לא נמצאו כתבות בנושא או בחיפוש שבחרת.');
-        grid.innerHTML = filtered.map(item => {
+        grid.innerHTML = filtered.map(({item,index}) => {
             const url = safeUrl(item.url);
             const status = item.verification_status || 'סטטוס אימות לא צוין';
             const source = articleSourceInfo(item);
-            return `<article class="bg-slate-900 border border-slate-800 p-5 rounded-xl hover:border-cyan-500/40 transition-all flex flex-col justify-between">
-                <div>
-                    <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
-                        <span class="bg-cyan-500/10 text-cyan-400 text-xs px-2 py-0.5 rounded">${esc(articleTopic(item))}</span>
-                        <span class="text-xs text-slate-500">${dateText(item.published_at || item.collected_at)}</span>
-                    </div>
-                    <h3 class="text-base font-bold text-white mb-2">${esc(item.title || 'ללא כותרת')}</h3>
-                    <p class="text-sm text-slate-300 mb-4 leading-7">${esc(item.summary || 'המקור לא סיפק תקציר במידע שנאסף. אפשר לפתוח את הכתבה המקורית בקישור למטה.')}</p>
-                    <details class="mb-4 group"><summary class="cursor-pointer text-xs text-cyan-300">פרטי הפרסום והאימות</summary><div class="mt-2 p-3 rounded-lg bg-slate-950/70 text-xs text-slate-400 space-y-2"><div>תאריך פרסום: ${dateText(item.published_at)}</div><div>תאריך איסוף: ${dateText(item.collected_at)}</div><div>כתובת המקור: <span dir="ltr" class="break-all">${esc(item.url || '')}</span></div><div>סטטוס אימות: ${esc(status)}</div></div></details>
-                    <div class="flex flex-wrap gap-2 items-center text-xs text-slate-500 mb-3">
-                        <span>מקור: <b class="text-slate-300" dir="ltr">${esc(source.host)}</b></span>
-                        ${source.isIsraeli ? '<span class="bg-blue-500/10 text-blue-300 border border-blue-500/20 rounded px-2 py-0.5">אתר ישראלי</span>' : ''}
-                        <span>אימות: ${esc(status)}</span>
-                    </div>
+            return `<article class="bg-slate-900 border border-slate-800 p-5 md:p-6 rounded-xl hover:border-cyan-500/40 transition-all">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                    <div class="flex flex-wrap gap-2 items-center"><span class="bg-cyan-500/10 text-cyan-400 text-xs px-2 py-1 rounded">${esc(articleTopic(item))}</span>${source.isIsraeli ? '<span class="bg-blue-500/10 text-blue-300 border border-blue-500/20 rounded px-2 py-1 text-xs">מקור ישראלי</span>' : ''}</div>
+                    <span class="text-xs text-slate-400">פורסם: ${dateText(item.published_at)} · נאסף: ${dateText(item.collected_at)}</span>
                 </div>
-                <div class="pt-3 border-t border-slate-800 text-xs">${url ? sourceLink(url, 'לכתבה המקורית ←') : 'קישור מקור לא זמין'}</div>
+                <h3 class="text-lg font-bold text-white mb-3">${esc(item.title || 'ללא כותרת')}</h3>
+                <section class="rounded-lg bg-slate-950/70 p-4 mb-4"><h4 class="text-xs font-bold text-cyan-300 mb-2">תקציר מהמקור</h4><p class="text-sm text-slate-200 leading-7 whitespace-pre-line">${esc(item.summary || 'הפיד לא סיפק תקציר. ניתן לנסות להפיק ניתוח מתוך עמוד המקור.')}</p></section>
+                <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-400 mb-4"><span>מקור: <b class="text-slate-200" dir="ltr">${esc(source.host)}</b></span><span>קטגוריית מקור: ${esc(item.category || 'לא סווג')}</span><span>סטטוס אימות: ${esc(status)}</span><span>מדינת מקור: ${esc(item.country || 'לא צוינה')}</span></div>
+                <div class="flex flex-wrap gap-3 items-center border-t border-slate-800 pt-4">
+                    <button type="button" data-analyze-index="${index}" class="rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm px-4 py-2">הפק ניתוח מפורט</button>
+                    ${url ? sourceLink(url, 'פתח את הכתבה המקורית ←') : '<span class="text-xs text-slate-500">קישור מקור לא זמין</span>'}
+                </div>
+                <div id="article-analysis-${index}" class="mt-4" aria-live="polite"></div>
             </article>`;
         }).join('');
     }
@@ -466,6 +514,11 @@
         renderKnowledge();
         $('refresh-data-btn')?.addEventListener('click', refreshAllSources);
         $('article-search')?.addEventListener('input', renderArticleList);
+        $('articles-grid')?.addEventListener('click', (e) => {
+            const button = e.target.closest('button[data-analyze-index]');
+            if (!button) return;
+            analyzeArticle(Number(button.dataset.analyzeIndex), button);
+        });
         $('article-filters')?.addEventListener('click', (e) => {
             const button = e.target.closest('button[data-topic]');
             if (!button) return;
