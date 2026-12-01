@@ -282,7 +282,7 @@ ${sourceText}`;
   return {status:"completed",title:article.title,url:article.url,published_at:article.published_at,source_fetch_status:fetchStatus,analysis:parsed};
 }
 
-let lastManualRun=0, manualRun=null;
+let manualRun=null;
 export default {
   async fetch(request,env) {
     const url=new URL(request.url);
@@ -299,8 +299,6 @@ export default {
       const origin=request.headers.get("origin");
       if(!origin || new URL(origin).host!==url.host)return json({error:"Same-origin request required"},403);
       if(manualRun)return json({status:"running",message:"עדכון המקורות כבר מתבצע"});
-      if(Date.now()-lastManualRun<60_000)return json({error:"אפשר להפעיל עדכון נוסף רק לאחר דקה"},429);
-      lastManualRun=Date.now();
       manualRun=ingestSources(env).finally(()=>{manualRun=null});
       try{return json({status:"completed",report:await manualRun})}
       catch(e){return json({status:"failed",error:String(e)},500)}
