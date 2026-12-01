@@ -47,7 +47,7 @@
                 <h2 class="text-sm font-bold text-white mb-1">עדכון ידני של כל מקורות המידע</h2>
                 <p id="data-message" class="text-xs text-slate-400">הנתונים מוצגים מהמאגר. איסוף מקורות מתבצע רק בלחיצה על הכפתור.</p>
             </div>
-            <button id="refresh-data-btn" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-lg px-4 py-2 text-sm">עדכן את כל המקורות עכשיו</button>
+            <button type="button" id="refresh-data-btn" onclick="window.AEROIntelRefresh && window.AEROIntelRefresh()" class="bg-cyan-500 hover:bg-cyan-400 disabled:opacity-60 disabled:cursor-wait text-slate-950 font-bold rounded-lg px-4 py-2 text-sm">עדכן את כל המקורות עכשיו</button>
         </div>
     </section>
 
@@ -235,27 +235,64 @@
         const btn = $('btn-' + tabId);
         if (btn) {
             btn.classList.remove('text-slate-300','hover:bg-slate-800','hover:text-white');
-            btn.classList.add('bg-cyan-500','text-slate-950','font-bold','shadow-md','shadow-cyan-500/20');
-        }
-    }
-    window.switchTab = switchTab;
-
-    async function refreshAllSources() {
+            btn.classList.add('bg-cyan-50    async function refreshAllSources() {
         const button = $('refresh-data-btn');
-        if (button) { button.disabled = true; button.textContent = 'אוסף ומעדכן מקורות...'; }
+        if (window.__aeroIntelRefreshRunning) return;
+        window.__aeroIntelRefreshRunning = true;
+        if (button) {
+            button.disabled = true;
+            button.textContent = 'מתחיל עדכון...';
+        }
+        message('הבקשה נשלחה. השרת בודק את מקורות המידע; בסיום תופיע כאן הודעת תוצאה.');
         setStatus('איסוף מקורות מתבצע', false);
         try {
-            const response = await fetch('/api/refresh-sources', { method: 'POST', headers: { 'Accept': 'application/json' } });
-            const result = await response.json();
-            if (!response.ok) throw new Error(result.error || 'עדכון המקורות נכשל');
-            if (result.status === "running") { message("עדכון המקורות כבר מתבצע. המתן מעט ורענן את הנתונים."); }
-            else {
+            if (button) button.textContent = 'אוסף מקורות...';
+            const response = await fetch('/api/refresh-sources', {
+                method: 'POST',
+                headers: { 'Accept': 'application/json' },
+                cache: 'no-store',
+                signal: AbortSignal.timeout(180000)
+            });
+            let result = {};
+            try { result = await response.json(); }
+            catch { throw new Error('השרת החזיר תשובה שאינה JSON (HTTP ' + response.status + ').'); }
+            if (!response.ok) {
+                const details = result.error || result.message || 'ללא פירוט מהשרת';
+                throw new Error('עדכון המקורות נכשל (HTTP ' + response.status + '): ' + details);
+            }
+            if (result.status === 'running') {
+                message('עדכון המקורות כבר מתבצע בשרת. נסה לרענן את הנתונים בעוד דקה.');
+            } else {
                 const r = result.report || {};
-                message("העדכון הסתיים. מקורות שנבדקו: " + (r.sources_checked||0) + "; פידים שנמצאו: " + (r.feeds_found||0) + "; כתבות חדשות: " + (r.articles_added||0) + "; כתבות ישנות שנדחו: " + (r.articles_skipped_old||0) + "; ללא תאריך: " + (r.articles_skipped_undated||0) + "; עסקאות: " + (r.deals_added||0) + "; אירועים: " + (r.events_added||0) + "; שגיאות: " + (r.errors||[]).length + ".");
-                if ((r.errors || []).length) console.warn('Source refresh errors', r.errors);
+                const errors = Array.isArray(r.errors) ? r.errors : [];
+                const summary = 'העדכון הסתיים. מקורות שנבדקו: ' + (r.sources_checked || 0) +
+                    '; פידים שנמצאו: ' + (r.feeds_found || 0) +
+                    '; כתבות חדשות: ' + (r.articles_added || 0) +
+                    '; כתבות ישנות שנדחו: ' + (r.articles_skipped_old || 0) +
+                    '; ללא תאריך: ' + (r.articles_skipped_undated || 0) +
+                    '; שגיאות: ' + errors.length + '.';
+                const errorDetails = errors.slice(0, 3).map(x => (x.source || 'מקור') + ': ' + (x.error || 'שגיאה')).join(' | ');
+                message(summary + (errorDetails ? ' דוגמאות לשגיאות: ' + errorDetails : ''), errors.length > 0);
+                setStatus(errors.length ? 'העדכון הסתיים עם שגיאות' : 'המקורות עודכנו', errors.length === 0);
             }
             await loadAppData();
-        } catch (err) { message(err.message || "עדכון המקורות נכשל", true); setStatus("עדכון נכשל", false); }
+        } catch (err) {
+            const text = err && err.name === 'TimeoutError'
+                ? 'העדכון עדיין לא החזיר תשובה לאחר 3 דקות. ייתכן שהאיסוף ארוך מדי; לא הופעל איסוף אוטומטי.'
+                : (err.message || 'לא ניתן להשלים את עדכון המקורות.');
+            message(text, true);
+            setStatus('עדכון המקורות נכשל', false);
+        } finally {
+            window.__aeroIntelRefreshRunning = false;
+            if (button) {
+                button.disabled = false;
+                button.textContent = 'עדכן את כל המקורות עכשיו';
+            }
+        }
+    }
+    window.AEROIntelRefresh = refreshAllSources;
+
+}
         finally { if (button) { button.disabled = false; button.textContent = "עדכן את כל המקורות עכשיו"; } }
     }
     function renderKnowledge() {
