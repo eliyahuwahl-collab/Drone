@@ -217,13 +217,13 @@ async function analyzeArticle(env, articleUrl) {
     if(page.ok && /text\/html|application\/xhtml/i.test(page.headers.get("content-type")||"")) {
       const html=(await page.text()).slice(0,1_500_000);
       const meta=(name)=> {
-        const re1=new RegExp('<meta[^>]+(?:name|property)=["\\']'+name+'["\\'][^>]+content=["\\']([^"\\']*)["\\'][^>]*>','i');
-        const re2=new RegExp('<meta[^>]+content=["\\']([^"\\']*)["\\'][^>]+(?:name|property)=["\\']'+name+'["\\'][^>]*>','i');
-        return (html.match(re1)||html.match(re2)||[])[1]||"";
+        const tags=html.match(/<meta\b[^>]*>/gi)||[];
+        const tag=tags.find(t=>new RegExp("(?:name|property)=[\"']"+name+"[\"']","i").test(t));
+        return (tag?.match(/content=["']([^"']*)["']/i)||[])[1]||"";
       };
       pageDescription=decodeXml(meta("description")||meta("og:description")||meta("twitter:description"));
       const articleBlock=(html.match(/<article\b[^>]*>[\s\S]*?<\/article>/i)||html.match(/<main\b[^>]*>[\s\S]*?<\/main>/i)||[])[0]||html;
-      const cleaned=articleBlock.replace(/<(script|style|nav|footer|header|svg|noscript|form)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ").replace(/<br\s*\\/?\s*>/gi,"\\n").replace(/<\/(p|div|h[1-6]|li|section)>/gi,"\\n");
+      const cleaned=articleBlock.replace(/<(script|style|nav|footer|header|svg|noscript|form)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ").replace(/<br\s*\/?\s*>/gi,"\n").replace(/<\/(p|div|h[1-6]|li|section)>/gi,"\n");
       pageText=decodeXml(cleaned).replace(/\s+/g," ").trim().slice(0,9000);
       fetchStatus="article page fetched";
     } else {
