@@ -198,6 +198,66 @@ async function readTable(base,key,table,config) {
   const filtered=table==="articles" ? rows.filter(isDroneRelevant) : rows;
   return {data:Array.isArray(filtered)?filtered.map(x=>Object.fromEntries(config.fields.map(k=>[k,x[k]??null]))):[],error:null};
 }
+
+async function analyzeArticle(env, articleUrl) {
+  const base=new URL(env.SUPABASE_URL).origin, key=env.SUPABASE_SECRET_KEY||env.SUPABASE_SERVICE_ROLE_KEY;
+  if(!key) throw new Error("Database connection unavailable");
+  const lookup=new URL("/rest/v1/articles",base);
+  lookup.searchParams.set("select","title,url,summary,published_at,category,country");
+  lookup.searchParams.set("url","eq."+articleUrl);
+  lookup.searchParams.set("limit","1");
+  const check=await fetch(lookup,{headers:{apikey:key,authorization:"Bearer "+key,accept:"application/json"}});
+  if(!check.ok) throw new Error("Could not verify article in database");
+  const rows=await check.json();
+  if(!rows.length) throw new Error("Article is not present in the public news database");
+  const article=rows[0];
+  let pageText="", pageDescription="", fetchStatus="unavailable";
+  try {
+    const page=await fetch(articleUrl,{headers:{"user-agent":"AERO-INTEL/2.1 (+article summarization)","accept":"text/html,application/xhtml+xml;q=0.9"},redirect:"follow",signal:AbortSignal.timeout(12000)});
+    if(page.ok && /text\/html|application\/xhtml/i.test(page.headers.get("content-type")||"")) {
+      const html=(await page.text()).slice(0,1_500_000);
+      const meta=(name)=> {
+        const re1=new RegExp('<meta[^>]+(?:name|property)=["\\']'+name+'["\\'][^>]+content=["\\']([^"\\']*)["\\'][^>]*>','i');
+        const re2=new RegExp('<meta[^>]+content=["\\']([^"\\']*)["\\'][^>]+(?:name|property)=["\\']'+name+'["\\'][^>]*>','i');
+        return (html.match(re1)||html.match(re2)||[])[1]||"";
+      };
+      pageDescription=decodeXml(meta("description")||meta("og:description")||meta("twitter:description"));
+      const articleBlock=(html.match(/<article\\b[^>]*>[\\s\\S]*?<\\/article>/i)||html.match(/<main\\b[^>]*>[\\s\\S]*?<\\/main>/i)||[])[0]||html;
+      const cleaned=articleBlock.replace(/<(script|style|nav|footer|header|svg|noscript|form)\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi," ").replace(/<br\\s*\\/?\s*>/gi,"\\n").replace(/<\\/(p|div|h[1-6]|li|section)>/gi,"\\n");
+      pageText=decodeXml(cleaned).replace(/\\s+/g," ").trim().slice(0,9000);
+      fetchStatus="article page fetched";
+    } else {
+      fetchStatus="publisher page unavailable or restricted";
+    }
+  } catch(e) { fetchStatus="publisher page could not be read"; }
+  const sourceText=[article.title,article.summary||"",pageDescription,pageText].filter(Boolean).join("\\n\\n").slice(0,11000);
+  if(sourceText.trim().length<80) throw new Error("אין במקור מספיק טקסט לניתוח. אפשר לקרוא את הכתבה המקורית בקישור.");
+  if(!env.AI) throw new Error("Workers AI binding is not configured");
+  const prompt=`נתח את הידיעה הבאה עבור מערכת מודיעין מקצועית לתעשיית הרחפנים והכטב״מים. כתוב בעברית. השתמש אך ורק בטקסט שסופק. אל תשלים פרטים חסרים ואל תמציא מספרים, מפרטים, לקוחות או מסקנות. אם נתון אינו מופיע, כתוב שלא פורסם.
+החזר JSON תקין בלבד עם המפתחות:
+summary (תקציר מנהלים של 3-5 משפטים),
+facts (מערך של 3-8 עובדות קונקרטיות שדווחו),
+companies_and_systems (מערך חברות, גופים, דגמי מערכות ומדינות שהוזכרו),
+technical_details (מערך נתונים ומפרטים טכניים שפורסמו; אם אין, מערך ריק),
+industry_significance (2-4 משפטים על משמעות אפשרית לתעשייה, תוך סימון ברור שזו הערכה),
+verification_gaps (מערך פרטים חשובים שלא ניתן לאמת מתוך הטקסט),
+reliability (אחת מהאפשרויות: "מידע חלקי", "דיווח מקור", "פרטים טכניים מפורטים").
+כותרת: ${article.title}
+מקור: ${article.url}
+תאריך פרסום: ${article.published_at||"לא צוין"}
+קטגוריה: ${article.category||"לא סווג"}
+מצב אחזור: ${fetchStatus}
+טקסט זמין:
+${sourceText}`;
+  const ai=await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast",{messages:[
+    {role:"system",content:"אתה אנליסט OSINT בתחום הרחפנים. הקפד להבחין בין עובדות מדווחות להערכה. אין להמציא מידע."},
+    {role:"user",content:prompt}
+  ],response_format:{type:"json_object"},max_tokens:2200,temperature:0.1});
+  const raw=ai?.response||ai?.result||ai;
+  const parsed=typeof raw==="string"?JSON.parse(raw):raw;
+  return {status:"completed",title:article.title,url:article.url,published_at:article.published_at,source_fetch_status:fetchStatus,analysis:parsed};
+}
+
 let lastManualRun=0, manualRun=null;
 export default {
   async fetch(request,env) {
@@ -220,6 +280,20 @@ export default {
       manualRun=ingestSources(env).finally(()=>{manualRun=null});
       try{return json({status:"completed",report:await manualRun})}
       catch(e){return json({status:"failed",error:String(e)},500)}
+    }
+
+    if(url.pathname==="/api/article-analysis" && request.method==="POST") {
+      const origin=request.headers.get("origin");
+      if(!origin || new URL(origin).host!==url.host)return json({error:"Same-origin request required"},403);
+      try {
+        const body=await request.json();
+        const articleUrl=String(body?.url||"");
+        let parsedUrl;
+        try { parsedUrl=new URL(articleUrl); } catch { return json({error:"כתובת כתבה לא תקינה"},400); }
+        if(!["http:","https:"].includes(parsedUrl.protocol) || parsedUrl.username || parsedUrl.password) return json({error:"כתובת מקור לא מאושרת"},400);
+        const result=await analyzeArticle(env,parsedUrl.href);
+        return json(result);
+      } catch(e) { return json({error:String(e?.message||e).slice(0,400)},502); }
     }
     if(url.pathname==="/api/innovation-scan" && request.method==="POST") {
       const origin=request.headers.get("origin");
