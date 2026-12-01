@@ -222,9 +222,9 @@ async function analyzeArticle(env, articleUrl) {
         return (html.match(re1)||html.match(re2)||[])[1]||"";
       };
       pageDescription=decodeXml(meta("description")||meta("og:description")||meta("twitter:description"));
-      const articleBlock=(html.match(/<article\\b[^>]*>[\\s\\S]*?<\\/article>/i)||html.match(/<main\\b[^>]*>[\\s\\S]*?<\\/main>/i)||[])[0]||html;
-      const cleaned=articleBlock.replace(/<(script|style|nav|footer|header|svg|noscript|form)\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi," ").replace(/<br\\s*\\/?\s*>/gi,"\\n").replace(/<\\/(p|div|h[1-6]|li|section)>/gi,"\\n");
-      pageText=decodeXml(cleaned).replace(/\\s+/g," ").trim().slice(0,9000);
+      const articleBlock=(html.match(/<article\b[^>]*>[\s\S]*?<\/article>/i)||html.match(/<main\b[^>]*>[\s\S]*?<\/main>/i)||[])[0]||html;
+      const cleaned=articleBlock.replace(/<(script|style|nav|footer|header|svg|noscript|form)\b[^>]*>[\s\S]*?<\/\1\s*>/gi," ").replace(/<br\s*\\/?\s*>/gi,"\\n").replace(/<\/(p|div|h[1-6]|li|section)>/gi,"\\n");
+      pageText=decodeXml(cleaned).replace(/\s+/g," ").trim().slice(0,9000);
       fetchStatus="article page fetched";
     } else {
       fetchStatus="publisher page unavailable or restricted";
