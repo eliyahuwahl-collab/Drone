@@ -8,11 +8,11 @@ const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const STATIC_SOURCES = [
   ["Times of Israel - Drones","https://www.timesofisrael.com/topic/drones/","Israel"],
   ["Israel Defense","https://www.israeldefense.co.il/","Israel"],
-  ["Globes","https://www.globes.co.il/","Israel"],
+  ["Globes - Aerospace & Defense","https://www.globes.co.il/WebService/Rss/RssFeeder.asmx/FeederKeyword?iID=1380","Israel"],
   ["Calcalist","https://www.calcalist.co.il/","Israel"],
   ["Ynet","https://www.ynet.co.il/","Israel"],
   ["Israel Hayom","https://www.israelhayom.co.il/","Israel"],
-  ["DroneDJ","https://dronedj.com/","United States"],
+  ["DroneDJ","https://dronedj.com/feed/","United States"],
   ["DroneXL","https://dronexl.co/news/","United States"],
   ["Unmanned Airspace","https://www.unmannedairspace.info/","United Kingdom"],
   ["Unmanned Magazine","https://unmannedmagazine.com/news/","Germany"],
@@ -21,8 +21,8 @@ const STATIC_SOURCES = [
   ["Unmanned Times","https://www.unmannedtimes.com/news","United States"],
   ["UAS Vision","https://www.uasvision.com/","United Kingdom"],
   ["Dronewatch","https://www.dronewatch.nl/","Netherlands"],
-  ["sUAS News","https://www.suasnews.com/","United Kingdom"],
-  ["DroneLife","https://dronelife.com/","United States"],
+  ["sUAS News","https://www.suasnews.com/feed/","United Kingdom"],
+  ["DroneLife","https://dronelife.com/feed/","United States"],
   ["AUVSI","https://www.auvsi.org/","United States"]
 ].map(([name,url,country]) => ({ name,url,country,source_type:"media",language:"en",is_active:true,curated:true }));
 
@@ -91,28 +91,52 @@ function categoryFor(item) {
   return rules.find(([,re])=>re.test(s))?.[0] || "חדשות כלליות";
 }
 async function discoverFeed(source) {
-  const headers={"user-agent":"AERO-INTEL/2.0 (+manual open-source monitoring)","accept":"application/atom+xml, application/rss+xml, application/feed+json, application/xml, text/xml, text/html;q=0.9"};
-  const candidates=[source.url];
+  const headers={"user-agent":"AERO-INTEL/2.1 (+manual open-source monitoring)","accept":"application/atom+xml, application/rss+xml, application/feed+json, application/xml, text/xml, text/html;q=0.9"};
+  const isFeedUrl=/\/feed\/?(?:\?|$)|\.(?:rss|xml)(?:\?|$)|rssfeeder\.asmx/i.test(source.url);
+  const asFeed=async(candidate,timeout=6500)=>{
+    const r=await fetch(candidate,{headers,redirect:"follow",signal:AbortSignal.timeout(timeout)});
+    if(!r.ok) return null;
+    const type=r.headers.get("content-type")||"";
+    const body=await r.text();
+    if(/xml|rss|atom/i.test(type)||/<rss\b|<feed\b|<rdf:RDF\b/i.test(body.slice(0,3000))) return {url:r.url||candidate,xml:body};
+    return null;
+  };
+
+  // Verified feed URLs are fetched directly. Do not waste time probing the publisher homepage first.
+  if(isFeedUrl) return await asFeed(source.url,8000);
+
+  const candidates=[];
+  let baseUrl=source.url;
   try {
-    const home=await fetch(source.url,{headers,redirect:"follow",signal:AbortSignal.timeout(12000)});
-    if(!home.ok) throw new Error("Homepage HTTP "+home.status);
-    const body=await home.text(), type=home.headers.get("content-type")||"";
-    if(/xml|rss|atom/i.test(type)||/<rss\b|<feed\b|<rdf:RDF\b/i.test(body.slice(0,2000))) return {url:home.url||source.url,xml:body};
-    for(const m of body.matchAll(/<link\b[^>]*>/gi)) {
-      const tag=m[0], href=tag.match(/href=["']([^"']+)["']/i)?.[1];
-      if(href && (/alternate/i.test(tag)||/(rss|atom|feed)/i.test(tag)) && /(rss|atom|xml|json)/i.test(tag+" "+href)) {
-        try{candidates.push(new URL(href,home.url||source.url).href)}catch{}
+    const home=await fetch(source.url,{headers,redirect:"follow",signal:AbortSignal.timeout(8000)});
+    if(home.ok) {
+      const body=await home.text(), type=home.headers.get("content-type")||"";
+      baseUrl=home.url||source.url;
+      if(/xml|rss|atom/i.test(type)||/<rss\b|<feed\b|<rdf:RDF\b/i.test(body.slice(0,3000))) return {url:baseUrl,xml:body};
+      for(const m of body.matchAll(/<link\b[^>]*>/gi)) {
+        const tag=m[0], href=tag.match(/href=["']([^"']+)["']/i)?.[1];
+        if(href && (/alternate/i.test(tag)||/(rss|atom|feed)/i.test(tag)) && /(rss|atom|xml|json)/i.test(tag+" "+href)) {
+          try { candidates.push(new URL(href,baseUrl).href); } catch {}
+        }
       }
     }
-    const base=new URL(home.url||source.url);
-    for(const p of ["/feed/","/feed","/rss/","/rss","/rss.xml","/feed.xml","/atom.xml","/feed.json","/?feed=rss2","/category/drones/feed/"]) candidates.push(new URL(p,base.origin).href);
-  } catch(e) { if(!candidates.length) throw e; }
-  for(const candidate of [...new Set(candidates)].slice(0,14)) {
+  } catch {
+    // Continue to the known common feed locations even if the homepage blocks automated retrieval.
+  }
+
+  try {
+    const base=new URL(baseUrl);
+    for(const p of ["/feed/","/feed","/rss/","/rss","/rss.xml","/feed.xml","/atom.xml","/?feed=rss2","/category/drones/feed/"]) {
+      candidates.push(new URL(p,base.origin).href);
+    }
+  } catch {
+    return null;
+  }
+
+  for(const candidate of [...new Set(candidates)].slice(0,9)) {
     try {
-      const r=await fetch(candidate,{headers,redirect:"follow",signal:AbortSignal.timeout(9000)});
-      if(!r.ok) continue;
-      const body=await r.text();
-      if(/<rss\b|<feed\b|<rdf:RDF\b/i.test(body.slice(0,2500))) return {url:r.url||candidate,xml:body};
+      const feed=await asFeed(candidate,5500);
+      if(feed) return feed;
     } catch {}
   }
   return null;
@@ -151,8 +175,8 @@ async function ingestSources(env) {
   const known=new Set(dbSources.map(s=>String(s.url||"").replace(/\/$/,"").toLowerCase()));
   const sources=[...dbSources,...STATIC_SOURCES.filter(s=>!known.has(s.url.replace(/\/$/,"").toLowerCase()))].slice(0,150);
   const report={started_at:new Date().toISOString(),sources_total:sources.length,sources_checked:0,feeds_found:0,articles_added:0,articles_skipped_old:0,articles_skipped_undated:0,deals_added:0,events_added:0,errors:[]};
-  for(let i=0;i<sources.length;i+=4) {
-    await Promise.all(sources.slice(i,i+4).map(async source=>{
+  for(let i=0;i<sources.length;i+=8) {
+    await Promise.all(sources.slice(i,i+8).map(async source=>{
       report.sources_checked++;
       try {
         const feed=await discoverFeed(source);
