@@ -211,16 +211,35 @@ async function ingestSources(env) {
     }));
   }
   report.finished_at=new Date().toISOString();
+  console.log(JSON.stringify({
+    event:"aero_intel_manual_ingestion_finished",
+    sources_in_database:dbSources.length,
+    sources_total:report.sources_total,
+    sources_checked:report.sources_checked,
+    feeds_found:report.feeds_found,
+    articles_added:report.articles_added,
+    articles_skipped_old:report.articles_skipped_old,
+    articles_skipped_undated:report.articles_skipped_undated,
+    deals_added:report.deals_added,
+    events_added:report.events_added,
+    errors:report.errors.slice(0,12)
+  }));
   return report;
 }
 async function readTable(base,key,table,config) {
   const u=new URL("/rest/v1/"+table,base);u.searchParams.set("select",config.fields.join(","));u.searchParams.set("order",config.order+".desc.nullslast");u.searchParams.set("limit","250");
   if(table==="articles") u.searchParams.set("published_at","gte."+new Date(Date.now()-MAX_AGE_MS).toISOString());
-  const r=await fetch(u,{headers:{apikey:key,authorization:"Bearer "+key,accept:"application/json"}});
-  if(!r.ok)return {data:[],error:"Supabase HTTP "+r.status};
+  const r=await fetch(u,{headers:{apikey:key,authorization:"Bearer "+key,accept:"application/json",prefer:"count=exact"}});
+  if(!r.ok)return {data:[],error:"Supabase HTTP "+r.status,total:null,raw_count:0};
   const rows=await r.json();
   const filtered=table==="articles" ? rows.filter(isDroneRelevant) : rows;
-  return {data:Array.isArray(filtered)?filtered.map(x=>Object.fromEntries(config.fields.map(k=>[k,x[k]??null]))):[],error:null};
+  const range=r.headers.get("content-range")||"";
+  const totalPart=range.split("/")[1];
+  const total=totalPart && totalPart!=="*" ? Number(totalPart) : rows.length;
+  return {
+    data:Array.isArray(filtered)?filtered.map(x=>Object.fromEntries(config.fields.map(k=>[k,x[k]??null]))):[],
+    error:null,total:Number.isFinite(total)?total:rows.length,raw_count:rows.length,filtered_count:Array.isArray(filtered)?filtered.length:0
+  };
 }
 
 async function analyzeArticle(env, articleUrl) {
@@ -292,6 +311,15 @@ export default {
       const base=new URL(env.SUPABASE_URL).origin;
       const [a,d,e]=await Promise.all([readTable(base,key,"articles",TABLES.articles),readTable(base,key,"deals",TABLES.deals),readTable(base,key,"events",TABLES.events)]);
       const errors={};if(a.error)errors.articles=a.error;if(d.error)errors.deals=d.error;if(e.error)errors.events=e.error;
+      console.log(JSON.stringify({
+        event:"aero_intel_public_data_read",
+        articles_in_last_7_days:a.total,
+        articles_returned_from_database:a.raw_count,
+        articles_after_relevance_filter:a.data.length,
+        deals_in_database:d.total,
+        events_in_database:e.total,
+        errors
+      }));
       return json({fetched_at:new Date().toISOString(),articles:a.data,deals:d.data,events:e.data,errors});
     }
     if(url.pathname==="/api/refresh-sources") {
