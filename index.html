@@ -45,7 +45,8 @@
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row gap-3 md:items-center">
             <div class="flex-1">
                 <h2 class="text-sm font-bold text-white mb-1">עדכון ידני של כל מקורות המידע</h2>
-                <p id="data-message" class="text-xs text-slate-400">הנתונים מוצגים מהמאגר. איסוף מקורות מתבצע רק בלחיצה על הכפתור.</p>
+                <p id="data-message" class="text-xs text-slate-400">הנתונים מוצגים מהמאגר. המקורות נאספים אוטומטית כל 4 שעות, ואפשר לעדכן ידנית בלחיצה על הכפתור.</p>
+                <p id="last-ingest" class="text-[11px] text-slate-500 mt-1"></p>
             </div>
             <button id="refresh-data-btn" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-lg px-4 py-2 text-sm">עדכן את כל המקורות עכשיו</button>
         </div>
@@ -71,7 +72,7 @@
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
                     <h2 class="text-2xl font-bold text-white mb-1">כתבות ועדכונים מקצועיים</h2>
-                    <p class="text-sm text-slate-400">כתבות ודיווחים שנאספו למאגר. פתח כל פריט לקריאת המקור המקורי.</p>
+                    <p class="text-sm text-slate-400">כתבות ודיווחים על רחפנים וכטב"מים מ-30 הימים האחרונים, מעשרות מקורות (אתרי תעשייה, ביטחון, תקשורת ישראלית ו-Google News). פתח כל פריט לקריאת המקור המקורי.</p>
                 </div>
                 <input type="text" id="article-search" placeholder="חיפוש כתבות..." class="bg-slate-900 border border-slate-800 text-sm rounded-lg px-4 py-2 text-white focus:outline-none focus:border-cyan-500 w-full md:w-64">
             </div>
@@ -86,12 +87,12 @@
         <section id="tab-agent" class="tab-content hidden space-y-6">
             <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
-                    <h2 class="text-2xl font-bold text-white mb-1">🤖 סוכן חדשנות AI (מקושר ל-Supabase)</h2>
-                    <p class="text-sm text-slate-400">סריקה ממוקדת של כתבות חדשות מהמאגר לפי תחום עניין. התוצאות מבוססות על התאמת מילות מפתח, לא על מודל AI גנרטיבי.</p>
+                    <h2 class="text-2xl font-bold text-white mb-1">🤖 סוכן חדשנות AI</h2>
+                    <p class="text-sm text-slate-400">ניתוח של הכתבות מהחודש האחרון במאגר לפי תחום עניין, באמצעות מודל שפה (Llama 3.3 70B ב-Cloudflare Workers AI). המודל מונחה להסתמך רק על הכתבות שנאספו ולא להשלים מידע; כל תוצאה מקושרת למקור.</p>
                 </div>
                 <span class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs px-3 py-1.5 rounded-full flex items-center gap-2 font-mono">
-                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    Agent Status: Rule-based scan
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    Agent: Workers AI · Llama 3.3 70B
                 </span>
             </div>
 
@@ -104,12 +105,17 @@
                             <option value="נחילי רחפנים ואוטונומיה מבוזרת">נחילי רחפנים ואוטונומיה מבוזרת</option>
                             <option value="מערכות הגנה נגד רחפנים (C-UAS)">מערכות הגנה נגד רחפנים (C-UAS)</option>
                             <option value="חומרים מרוכבים וקל-משקל">חומרים מרוכבים וקל-משקל</option>
+                            <option value="עסקאות, רכש והשקעות בתעשיית הרחפנים">עסקאות, רכש והשקעות</option>
+                            <option value="רגולציה, BVLOS ושילוב במרחב האווירי">רגולציה, BVLOS ושילוב במרחב האווירי</option>
+                            <option value="רחפני משלוחים ולוגיסטיקה">רחפני משלוחים ולוגיסטיקה</option>
+                            <option value="לקחים מבצעיים מהמלחמה באוקראינה ובמזרח התיכון">לקחים מבצעיים מהמלחמה באוקראינה ובמזרח התיכון</option>
+                            <option value="התעשייה הישראלית: חברות, מוצרים ועסקאות">התעשייה הישראלית: חברות, מוצרים ועסקאות</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">עומק ניתוח</label>
                         <select id="agent-depth" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-sm text-white">
-                            <option value="deep">ניתוח מעמיק כולל פטנטים (TRL 4-7)</option>
+                            <option value="deep">ניתוח טכנולוגי מעמיק (בשלות TRL 4-7)</option>
                             <option value="commercial">מיקוד במסחור ומוצרים חדשים</option>
                         </select>
                     </div>
@@ -122,7 +128,7 @@
             </div>
 
             <div id="agent-results" class="space-y-4">
-                <!-- נטען ממאגר הנתונים -->
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl text-sm text-slate-400">בחר תחום מיקוד ועומק ניתוח ולחץ "סרוק חידושים עכשיו". הסוכן יעבור על הכתבות מהחודש האחרון ויחזיר סיכום, מגמות ורשימת כתבות רלוונטיות עם קישור למקור.</div>
             </div>
         </section>
 
@@ -130,7 +136,7 @@
         <section id="tab-deals" class="tab-content hidden space-y-6">
             <div>
                 <h2 class="text-2xl font-bold text-white mb-1">💼 עסקאות, חוזי רכש והשקעות בתעשייה</h2>
-                <p class="text-sm text-slate-400">מעקב אחר חוזי ענק, מיזוגים וגיוסי הון בחברות רחפנים וכטב"מים גלובליות.</p>
+                <p class="text-sm text-slate-400">מעקב אחר חוזים, מיזוגים וגיוסי הון בחברות רחפנים וכטב"מים. כל שורה מקושרת לדיווח המקורי; פריטים שזוהו אוטומטית מכתבות מסומנים כך בעמודת סוג העסקה. סכום "עד" הוא תקרת חוזה ולא רכש בפועל.</p>
 
                 <div class="mt-6 bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
                     <table class="w-full text-right text-xs">
@@ -156,7 +162,7 @@
         <section id="tab-operations" class="tab-content hidden space-y-6">
             <div>
                 <h2 class="text-2xl font-bold text-white mb-1">🎯 ביצועים מבצעיים ולקחי מלחמות בעולם</h2>
-                <p class="text-sm text-slate-400">סקירות ממקורות פתוחים ברמה אסטרטגית, תעשייתית וטכנולוגית; ללא פרטי מיקום או הוראות הפעלה טקטיות.</p>
+                <p class="text-sm text-slate-400">אירועים ודיווחים ממקורות פתוחים ברמה אסטרטגית, תעשייתית וטכנולוגית; ללא פרטי מיקום או הוראות הפעלה טקטיות. נתונים שמקורם בטענת צד מסומנים "לא אומת".</p>
 
                 <div id="operations-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
                     <!-- נטען ממאגר הנתונים -->
@@ -198,6 +204,19 @@
         const d = new Date(value);
         return Number.isNaN(d.getTime()) ? esc(value) :
             d.toLocaleString('he-IL', { dateStyle:'short', timeStyle:'short' });
+    };
+    const dayText = (value) => {
+        if (!value) return '—';
+        const d = new Date(value);
+        return Number.isNaN(d.getTime()) ? esc(value) : d.toLocaleDateString('he-IL', { dateStyle:'medium' });
+    };
+    const moneyText = (value, currency) => {
+        const n = Number(value);
+        if (value == null || !Number.isFinite(n)) return '—';
+        const short = n >= 1e9 ? (n/1e9).toLocaleString('he-IL',{maximumFractionDigits:2}) + ' מיליארד'
+            : n >= 1e6 ? (n/1e6).toLocaleString('he-IL',{maximumFractionDigits:2}) + ' מיליון'
+            : n.toLocaleString('he-IL');
+        return esc(short + ' ' + (currency || ''));
     };
     const setStatus = (text, ok = false) => {
         if ($('connection-status')) $('connection-status').textContent = text;
@@ -277,10 +296,14 @@
                     '; כתבות חדשות: ' + (r.articles_added || 0) +
                     '; כתבות ישנות שנדחו: ' + (r.articles_skipped_old || 0) +
                     '; כתבות ללא תאריך: ' + (r.articles_skipped_undated || 0) +
-                    '; שגיאות: ' + errors.length + '.';
+                    '; כפולות שדולגו: ' + (r.articles_skipped_duplicate || 0) +
+                    '; עסקאות חדשות: ' + (r.deals_added || 0) +
+                    '; אירועים חדשים: ' + (r.events_added || 0) +
+                    '; מקורות שנכשלו: ' + errors.length + '.';
                 const examples = errors.slice(0, 3).map(x => (x.source || 'מקור') + ': ' + (x.error || 'שגיאה')).join(' | ');
-                message(summary + (examples ? ' דוגמאות: ' + examples : ''), errors.length > 0);
-                setStatus(errors.length ? 'העדכון הסתיים עם שגיאות' : 'המקורות עודכנו', errors.length === 0);
+                const failedAll = !(r.feeds_found > 0);
+                message(summary + (examples ? ' מקורות שלא נקראו: ' + examples : ''), failedAll);
+                setStatus(failedAll ? 'אף מקור לא נקרא' : 'המקורות עודכנו', !failedAll);
             }
             await loadAppData();
         } catch (err) {
@@ -372,18 +395,21 @@
             renderEvents(events);
 
             const errors = Object.keys(payload.errors || {});
+            const run = payload.last_ingest;
+            if ($('last-ingest')) $('last-ingest').textContent = run && run.finished_at
+                ? 'איסוף אחרון: ' + dateText(run.finished_at) + ' · כתבות חדשות באיסוף זה: ' + (run.items_collected || 0)
+                : '';
             if (errors.length) {
                 setStatus('חלק מהנתונים לא נטענו', false);
-                $('data-message').textContent = 'האתר פתוח לציבור. חלק מהטבלאות לא נטענו: ' + errors.join(', ') + '. בדוק את מבנה הטבלאות ב-Supabase.';
-            } else {
+                message('חלק מהטבלאות לא נטענו: ' + errors.join(', ') + '.', true);
+            } else if (!window.__aeroIntelRefreshRunning) {
                 setStatus('הנתונים נטענו מהשרת', true);
-                $('data-message').textContent = 'האתר פתוח לציבור. הנתונים נקראים דרך פונקציית שרת מאובטחת; לא נדרשת התחברות משתמש.';
             }
             if (refresh) refresh.textContent = dateText(payload.fetched_at || new Date().toISOString());
         } catch (err) {
             console.error(err);
             setStatus('השרת אינו זמין', false);
-            $('data-message').textContent = err.message || 'לא ניתן לטעון נתונים. בדוק את הגדרות Cloudflare.';
+            message(err.message || 'לא ניתן לטעון נתונים. בדוק את הגדרות Cloudflare.', true);
             empty($('articles-grid'), 'לא ניתן לטעון כתבות כרגע.');
             empty($('deals-table-body'), 'לא ניתן לטעון עסקאות כרגע.', 6);
             empty($('operations-grid'), 'לא ניתן לטעון אירועים כרגע.');
@@ -393,18 +419,20 @@
     let articleItems = [];
     let activeArticleTopic = 'הכול';
 
+    const SERVER_TOPICS = ['Counter-UAS & הגנה נגד רחפנים','עסקאות והשקעות','ביטחון וצבא','רגולציה ובטיחות','אוטונומיה ובינה מלאכותית','סוללות ואנרגיה','לוגיסטיקה ותעופה אזרחית','חקלאות, מיפוי ותשתיות','תעשייה וייצור','טכנולוגיה ופיתוח'];
     function articleTopic(item) {
+        if (SERVER_TOPICS.includes(item.category)) return item.category;
         const haystack = [item.title, item.summary, item.category].filter(Boolean).join(' ').toLocaleLowerCase('he');
         const rules = [
-            ['הגנה ונגד רחפנים (C-UAS)', /counter.?uas|c-uas|anti.?drone|counter.?drone|נגד רחפנים|הגנה אווירית|יירוט|שיבוש|jamming|radar|ר radar/],
+            ['Counter-UAS & הגנה נגד רחפנים', /counter.?uas|c-uas|anti.?drone|counter.?drone|נגד רחפנים|הגנה אווירית|יירוט|שיבוש|jamming/],
             ['ביטחון וצבא', /military|defen[cs]e|army|navy|air force|combat|warfare|חיל|צה.?ל|צבא|ביטחון|תקיפה|כטב.?ם קרבי/],
             ['אוטונומיה ובינה מלאכותית', /autonom|artificial intelligence|\bai\b|machine learning|swarm|נחיל|אוטונומ|בינה מלאכותית|למידת מכונה/],
-            ['טכנולוגיה ופיתוח', /technology|prototype|sensor|payload|navigation|通信|טכנולוג|חיישן|ניווט|פיתוח|מערכת חדשה/],
+            ['טכנולוגיה ופיתוח', /technology|prototype|sensor|payload|navigation|טכנולוג|חיישן|ניווט|פיתוח|מערכת חדשה/],
             ['סוללות ואנרגיה', /battery|batteries|hydrogen|fuel cell|power system|energy|סולל|מימן|אנרגיה|הנעה/],
             ['רגולציה ובטיחות', /regulat|faa|easa|airspace|safety|legislation|תקנות|רגולציה|בטיחות|רשות התעופה/],
-            ['מסחר, השקעות ועסקאות', /acqui[rs]|merger|funding|investment|contract|award|revenue|מיזוג|רכישה|השקעה|גיוס|חוזה|מכרז|הכנסות/],
+            ['עסקאות והשקעות', /acqui[rs]|merger|funding|investment|contract|award|revenue|מיזוג|רכישה|השקעה|גיוס|חוזה|מכרז|הכנסות/],
             ['תעשייה וייצור', /manufactur|production|factory|supply chain|ייצור|מפעל|שרשרת אספקה/],
-            ['חקלאות ומיפוי', /agricultur|farming|mapping|survey|inspection|חקל|מיפוי|מדידה|סקר|בדיקה/],
+            ['חקלאות, מיפוי ותשתיות', /agricultur|farming|mapping|survey|inspection|חקל|מיפוי|מדידה|סקר|בדיקה/],
             ['לוגיסטיקה ותעופה אזרחית', /delivery|cargo|logistics|evtol|urban air mobility|transport|משלוחים|לוגיסטיקה|תעופה אזרחית|תחבורה אווירית/]
         ];
         for (const [name, pattern] of rules) if (pattern.test(haystack)) return name;
@@ -416,8 +444,9 @@
         try { host = new URL(item.url).hostname.replace(/^www\./, ''); } catch {}
         const country = String(item.country || '').toLowerCase();
         const israeliDomains = ['isradrone.co.il','ynet.co.il','mako.co.il','n12.co.il','calcalist.co.il','globes.co.il','israelhayom.co.il','iaf.org.il','iai.co.il','elbitsystems.com'];
-        const isIsraeli = country.includes('israel') || country.includes('ישראל') || host.endsWith('.il') || israeliDomains.some(d => host === d || host.endsWith('.' + d));
-        return { host: host || 'מקור לא ידוע', isIsraeli };
+        const isIsraeli = country === 'israel' || country === 'il' || country.includes('ישראל') || host.endsWith('.il') || israeliDomains.some(d => host === d || host.endsWith('.' + d));
+        const name = item.source_name && !/^Google News/.test(item.source_name) ? item.source_name : '';
+        return { host: name || host || 'מקור לא ידוע', isIsraeli };
     }
 
     async function analyzeArticle(index, button) {
@@ -472,6 +501,7 @@
             const matchesText = !term || [item.title, item.summary, item.category, item.url].filter(Boolean).join(' ').toLocaleLowerCase('he').includes(term);
             return matchesTopic && matchesText;
         });
+        if (!articleItems.length) return empty(grid, 'אין עדיין כתבות מ-30 הימים האחרונים במאגר. לחץ על "עדכן את כל המקורות עכשיו" כדי לאסוף כתבות חדשות.');
         if (!filtered.length) return empty(grid, 'לא נמצאו כתבות בנושא או בחיפוש שבחרת.');
         grid.innerHTML = filtered.map(({item,index}) => {
             const url = safeUrl(item.url);
@@ -480,10 +510,10 @@
             return `<article class="bg-slate-900 border border-slate-800 p-5 md:p-6 rounded-xl hover:border-cyan-500/40 transition-all">
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
                     <div class="flex flex-wrap gap-2 items-center"><span class="bg-cyan-500/10 text-cyan-400 text-xs px-2 py-1 rounded">${esc(articleTopic(item))}</span>${source.isIsraeli ? '<span class="bg-blue-500/10 text-blue-300 border border-blue-500/20 rounded px-2 py-1 text-xs">מקור ישראלי</span>' : ''}</div>
-                    <span class="text-xs text-slate-400">פורסם: ${dateText(item.published_at)} · נאסף: ${dateText(item.collected_at)}</span>
+                    <span class="text-xs text-slate-400">${(Date.now() - Date.parse(item.published_at)) < 48*3600*1000 ? '<span class="bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 rounded px-1.5 py-0.5 ml-1">חדש</span>' : ''}פורסם: ${dateText(item.published_at)} · נאסף: ${dateText(item.collected_at)}</span>
                 </div>
                 <h3 class="text-lg font-bold text-white mb-3">${esc(item.title || 'ללא כותרת')}</h3>
-                <section class="rounded-lg bg-slate-950/70 p-4 mb-4"><h4 class="text-xs font-bold text-cyan-300 mb-2">תקציר מהמקור</h4><p class="text-sm text-slate-200 leading-7 whitespace-pre-line">${esc(item.summary || 'הפיד לא סיפק תקציר. ניתן לנסות להפיק ניתוח מתוך עמוד המקור.')}</p></section>
+                ${item.summary ? `<section class="rounded-lg bg-slate-950/70 p-4 mb-4"><h4 class="text-xs font-bold text-cyan-300 mb-2">תקציר מהמקור</h4><p class="text-sm text-slate-200 leading-7 whitespace-pre-line">${esc(item.summary)}</p></section>` : '<p class="text-xs text-slate-500 mb-4">המקור לא סיפק תקציר. לקריאת הפרטים פתח את הכתבה המקורית.</p>'}
                 <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-400 mb-4"><span>מקור: <b class="text-slate-200" dir="ltr">${esc(source.host)}</b></span><span>קטגוריית מקור: ${esc(item.category || 'לא סווג')}</span><span>סטטוס אימות: ${esc(status)}</span><span>מדינת מקור: ${esc(item.country || 'לא צוינה')}</span></div>
                 <div class="flex flex-wrap gap-3 items-center border-t border-slate-800 pt-4">
                     <button type="button" data-analyze-index="${index}" class="rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm px-4 py-2">הפק ניתוח מפורט</button>
@@ -503,13 +533,13 @@
         const body = $('deals-table-body');
         if (!data.length) return empty(body, 'אין עסקאות רשומות במאגר כרגע.', 6);
         body.innerHTML = data.map(item => {
-            const amount = item.value_amount == null ? '—' : `${esc(item.value_amount)} ${esc(item.currency || '')}`;
+            const amount = moneyText(item.value_amount, item.currency);
             return `<tr class="hover:bg-slate-950/50 transition-all">
-                <td class="p-3 font-mono text-cyan-400">${dateText(item.announcement_date)}</td>
-                <td class="p-3 font-bold text-white">${esc(item.title || 'לא צוין')}</td>
+                <td class="p-3 font-mono text-cyan-400 whitespace-nowrap">${dayText(item.announcement_date)}</td>
+                <td class="p-3 font-bold text-white">${esc(item.title || 'לא צוין')}${item.country ? `<div class="text-[11px] text-slate-500 font-normal mt-1">${esc(item.country)}</div>` : ''}</td>
                 <td class="p-3">${esc(item.deal_type || '—')}</td>
-                <td class="p-3 font-mono font-bold text-white">${amount}</td>
-                <td class="p-3">${esc(item.summary || '—')}</td>
+                <td class="p-3 font-mono font-bold text-white whitespace-nowrap">${amount}</td>
+                <td class="p-3 leading-6 min-w-[16rem]">${esc(item.summary ? (item.summary.length > 420 ? item.summary.slice(0,420) + '…' : item.summary) : '—')}</td>
                 <td class="p-3">${sourceLink(item.source_url)}</td>
             </tr>`;
         }).join('');
@@ -523,11 +553,11 @@
                 <div>
                     <div class="flex justify-between items-center gap-2 mb-3">
                         <span class="bg-slate-800 text-cyan-300 text-xs px-2.5 py-1 rounded">${esc(item.country || 'מדינה לא צוינה')}</span>
-                        <span class="text-xs text-slate-400">${dateText(item.event_date)}</span>
+                        <span class="text-xs text-slate-400">${dayText(item.event_date)}</span>
                     </div>
                     <h3 class="text-base font-bold text-white mb-2">${esc(item.title || 'ללא כותרת')}</h3>
                     <p class="text-xs text-slate-400 leading-relaxed mb-4">${esc(item.description || 'אין תיאור זמין.')}</p>
-                    <div class="text-xs text-slate-500">סוג אירוע: ${esc(item.event_type || 'לא צוין')}</div>
+                    <div class="text-xs ${/לא אומת/.test(item.event_type || '') ? 'text-amber-300' : 'text-slate-500'}">סוג אירוע: ${esc(item.event_type || 'לא צוין')}</div>
                 </div>
                 <div class="pt-3 mt-3 border-t border-slate-800 text-xs">${sourceLink(item.source_url)}</div>
             </article>`).join('');
@@ -535,16 +565,23 @@
 
     window.runAgentScan = async function() {
         const focus = $('agent-focus')?.value || 'כללי';
+        const depth = $('agent-depth')?.value || 'deep';
         const button = $('scan-btn'), results = $('agent-results');
-        if (button) { button.disabled = true; button.textContent = 'סורק את המאגר...'; }
-        if (results) results.innerHTML = '<div class="text-sm text-slate-400">מנתח כתבות מהשבוע האחרון...</div>';
+        if (button) { button.disabled = true; button.textContent = 'מנתח את המאגר...'; }
+        if (results) results.innerHTML = '<div class="text-sm text-slate-400">מנתח את הכתבות מהחודש האחרון. הדבר עשוי להימשך עד חצי דקה...</div>';
         try {
-            const response = await fetch('/api/innovation-scan?focus=' + encodeURIComponent(focus), { method: 'POST', headers: { 'Accept': 'application/json' } });
-            const payload = await response.json();
+            const response = await fetch('/api/innovation-scan?focus=' + encodeURIComponent(focus) + '&depth=' + encodeURIComponent(depth), { method: 'POST', headers: { 'Accept': 'application/json' } });
+            let payload;
+            try { payload = await response.json(); } catch { throw new Error('השרת החזיר תשובה לא תקינה (HTTP ' + response.status + ').'); }
             if (!response.ok) throw new Error(payload.error || 'הסריקה נכשלה');
             const items = payload.results || [];
-            if (!items.length) { results.innerHTML = '<div class="bg-slate-900 border border-slate-800 p-4 rounded-xl text-sm text-slate-400">לא נמצאו התאמות בתחום שנבחר בכתבות מהשבוע האחרון. נסה תחום אחר או עדכן את המקורות.</div>'; return; }
-            results.innerHTML = '<div class="text-xs text-slate-400 mb-3">נבדקו ' + payload.scanned + ' כתבות. נמצאו ' + items.length + ' פריטים רלוונטיים. סריקה מבוססת כללים, לא ניתוח AI גנרטיבי.</div>' + items.map(item => '<article class="bg-slate-900 border border-slate-800 p-4 rounded-xl"><div class="text-xs text-cyan-400 mb-2">' + esc(item.category || "חדשנות") + " · " + dateText(item.published_at) + '</div><h3 class="font-bold text-white mb-2">' + esc(item.title) + '</h3><p class="text-xs text-slate-400 mb-3">' + esc(item.summary || "") + '</p>' + sourceLink(item.url, "למקור המקורי ←") + '</article>').join("");
+            const trends = Array.isArray(payload.trends) ? payload.trends : [];
+            let html = '<div class="text-xs text-slate-400">נותחו ' + esc(payload.scanned || 0) + ' כתבות · נמצאו ' + items.length + ' פריטים רלוונטיים' + (payload.model ? ' · מודל: ' + esc(payload.model) : '') + '</div>';
+            if (payload.analysis) html += '<section class="bg-slate-900 border border-cyan-500/30 p-5 rounded-xl"><h3 class="font-bold text-cyan-300 mb-2">סיכום הסוכן</h3><p class="text-sm text-slate-200 leading-7">' + esc(payload.analysis) + '</p><p class="text-[11px] text-slate-500 mt-3">הסיכום נוצר על ידי מודל שפה על בסיס הכתבות שנאספו בלבד. יש לאמת כל פרט מול המקור המקושר.</p></section>';
+            if (trends.length) html += '<section class="bg-slate-900 border border-slate-800 p-5 rounded-xl"><h3 class="font-bold text-white mb-2">מגמות שזוהו</h3><ul class="list-disc pr-5 space-y-1 text-sm text-slate-300">' + trends.map(t => '<li>' + esc(typeof t === 'string' ? t : JSON.stringify(t)) + '</li>').join('') + '</ul></section>';
+            if (!items.length) html += '<div class="bg-slate-900 border border-slate-800 p-4 rounded-xl text-sm text-slate-400">לא נמצאו כתבות רלוונטיות לתחום שנבחר בחודש האחרון. נסה תחום אחר או עדכן את המקורות.</div>';
+            html += items.map(item => '<article class="bg-slate-900 border border-slate-800 p-4 rounded-xl"><div class="flex flex-wrap gap-2 items-center text-xs text-cyan-400 mb-2"><span>' + esc(item.innovation_type || item.category || 'חדשנות') + '</span><span class="text-slate-500">· ' + dateText(item.published_at) + '</span>' + (item.relevance != null ? '<span class="bg-cyan-500/10 rounded px-2 py-0.5">רלוונטיות ' + esc(item.relevance) + '/100</span>' : '') + '</div><h3 class="font-bold text-white mb-2">' + esc(item.title) + '</h3>' + (item.why ? '<p class="text-sm text-slate-300 leading-7 mb-3">' + esc(item.why) + '</p>' : '') + sourceLink(item.url, 'למקור המקורי ←') + '</article>').join('');
+            results.innerHTML = html;
         } catch (err) { if (results) results.innerHTML = '<div class="text-sm text-rose-300">' + esc(err.message) + '</div>'; }
         finally { if (button) { button.disabled = false; button.innerHTML = '<span>סרוק חידושים עכשיו</span>'; } }
     };
