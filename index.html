@@ -45,7 +45,7 @@
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row gap-3 md:items-center">
             <div class="flex-1">
                 <h2 class="text-sm font-bold text-white mb-1">עדכון ידני של כל מקורות המידע</h2>
-                <p id="data-message" class="text-xs text-slate-400">הנתונים מוצגים מהמאגר. המקורות נאספים אוטומטית כל 4 שעות, ואפשר לעדכן ידנית בלחיצה על הכפתור.</p>
+                <p id="data-message" class="text-xs text-slate-400">הנתונים מוצגים מהמאגר. המקורות נאספים אוטומטית בכל כניסה לאתר (אם האיסוף האחרון היה לפני יותר מ-30 דקות), ואפשר לעדכן ידנית בכל עת בלחיצה על הכפתור.</p>
                 <p id="last-ingest" class="text-[11px] text-slate-500 mt-1"></p>
             </div>
             <button id="refresh-data-btn" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-lg px-4 py-2 text-sm">עדכן את כל המקורות עכשיו</button>
@@ -259,7 +259,8 @@
     }
     window.switchTab = switchTab;
 
-    async function refreshAllSources() {
+    async function refreshAllSources(auto = false) {
+        auto = auto === true;
         const button = $('refresh-data-btn');
         if (window.__aeroIntelRefreshRunning) return;
         window.__aeroIntelRefreshRunning = true;
@@ -267,11 +268,11 @@
             button.disabled = true;
             button.textContent = 'מתחיל עדכון...';
         }
-        message('הבקשה נשלחה לשרת. העדכון עשוי לקחת זמן; התוצאה תופיע כאן.', false);
+        message(auto ? 'בודק אם יש כתבות חדשות במקורות...' : 'הבקשה נשלחה לשרת. העדכון עשוי לקחת זמן; התוצאה תופיע כאן.', false);
         setStatus('איסוף מקורות מתבצע', false);
         try {
             if (button) button.textContent = 'אוסף ומעדכן מקורות...';
-            const response = await fetch('/api/refresh-sources', {
+            const response = await fetch('/api/refresh-sources' + (auto ? '?auto=1' : ''), {
                 method: 'POST',
                 headers: { 'Accept': 'application/json' },
                 cache: 'no-store',
@@ -286,7 +287,11 @@
             if (!response.ok) {
                 throw new Error('עדכון המקורות נכשל (HTTP ' + response.status + '): ' + (result.error || result.message || 'לא נמסר פירוט'));
             }
-            if (result.status === 'running') {
+            if (result.status === 'skipped') {
+                message('המקורות עודכנו לאחרונה (פחות מ-30 דקות). לחץ על הכפתור כדי לעדכן בכל זאת.', false);
+                setStatus('הנתונים עדכניים', true);
+                return;
+            } else if (result.status === 'running') {
                 message('עדכון המקורות כבר מתבצע בשרת. רענן את הנתונים בעוד דקה.', false);
             } else {
                 const r = result.report || {};
@@ -588,7 +593,7 @@
 
     document.addEventListener('DOMContentLoaded', async () => {
         renderKnowledge();
-        $('refresh-data-btn')?.addEventListener('click', refreshAllSources);
+        $('refresh-data-btn')?.addEventListener('click', () => refreshAllSources(false));
         $('article-search')?.addEventListener('input', renderArticleList);
         $('articles-grid')?.addEventListener('click', (e) => {
             const button = e.target.closest('button[data-analyze-index]');
@@ -602,6 +607,8 @@
             renderArticleList();
         });
         await loadAppData();
+        // Collect new articles on every visit (the server skips it if the last collection is recent).
+        refreshAllSources(true);
     });
 })();
 </script>

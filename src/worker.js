@@ -14,6 +14,8 @@ const DISPLAY_MAX_AGE_MS = 30 * DAY_MS;
 // The ingestion therefore fetches only direct RSS/Atom feed URLs (one request each, no homepage probing)
 // and writes to Supabase in a few bulk requests.
 const MAX_FEEDS_PER_RUN = 24;
+// When the site is opened it triggers a collection, unless one finished within this interval.
+const AUTO_REFRESH_MIN_MS = 30 * 60 * 1000;
 const gnews = (q, lang) => lang === "he"
   ? "https://news.google.com/rss/search?q=" + encodeURIComponent(q) + "&hl=he&gl=IL&ceid=IL:he"
   : "https://news.google.com/rss/search?q=" + encodeURIComponent(q) + "&hl=en-US&gl=US&ceid=US:en";
@@ -374,7 +376,15 @@ export default {
       if(!sameOrigin(request,url))return json({error:"Same-origin request required"},403);
       if(!env.SUPABASE_URL)return json({error:"Server data connection is not configured"},503);
       if(manualRun)return json({status:"running",message:"עדכון המקורות כבר מתבצע"});
-      manualRun=ingestSources(env,"manual").finally(()=>{manualRun=null});
+      const auto=url.searchParams.get("auto")==="1";
+      if(auto) {
+        // Automatic refresh when the site is opened: skip if a collection finished in the last AUTO_REFRESH_MIN_MS.
+        const key=env.SUPABASE_SECRET_KEY||env.SUPABASE_SERVICE_ROLE_KEY;
+        const run=key?await lastRun(new URL(env.SUPABASE_URL).origin,key):null;
+        const last=run?.finished_at?Date.parse(run.finished_at):0;
+        if(last && Date.now()-last<AUTO_REFRESH_MIN_MS) return json({status:"skipped",last_ingest:run});
+      }
+      manualRun=ingestSources(env,auto?"on-visit":"manual").finally(()=>{manualRun=null});
       try{return json({status:"completed",report:await manualRun})}
       catch(e){return json({status:"failed",error:String(e?.message||e)},500)}
     }
@@ -423,9 +433,5 @@ export default {
     }
     if(url.pathname.startsWith("/api/"))return json({error:"Not found"},404);
     return env.ASSETS.fetch(request);
-  },
-  // Automatic collection (see "triggers" in wrangler.jsonc).
-  async scheduled(event,env,ctx) {
-    ctx.waitUntil(ingestSources(env,"scheduled").catch(e=>console.error("scheduled ingestion failed",String(e))));
   }
 };

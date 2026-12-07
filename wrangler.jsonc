@@ -10,11 +10,6 @@
       "/api/*"
     ]
   },
-  "triggers": {
-    "crons": [
-      "17 */4 * * *"
-    ]
-  },
   "ai": {
     "binding": "AI"
   },
